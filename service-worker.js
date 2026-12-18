@@ -1,7 +1,7 @@
-// Piano étoilé · V1.33 — migration du cache de la V1.31/V1.32.
+// Piano étoilé · V1.34 — cache versionné.
 'use strict';
-const BUILD=33;
-const CACHE='piano-etoile-v33-20261218b';
+const BUILD=34;
+const CACHE='piano-etoile-v34-20261218a';
 const SHELL=['./index.html','./piano-calibration.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
@@ -12,8 +12,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   if(!index.ok||!(await index.clone().text()).includes('const APP_BUILD='+BUILD+';'))throw Error('Le nouveau build n’est pas encore accessible.');
   await cache.put(indexURL,index);
   await cache.addAll(SHELL.slice(1).map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));
-  // Migration unique : les anciennes applications parfois bloquées doivent recevoir le nouveau contrôleur.
-  await self.skipWaiting();
+  // Les mises à jour suivantes attendent la validation de l'utilisateur ou la fermeture des anciennes fenêtres.
  }catch(error){await caches.delete(CACHE);throw error}
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{

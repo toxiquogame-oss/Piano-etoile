@@ -12,6 +12,12 @@ Pour les mises à jour : remplacer les fichiers sur la branche `main`, incrémen
 
 Numérotation affichée : le build 27 correspond à `V1.27`, 99 à `V1.99`, 100 à `V2`, 101 à `V2.1`, puis 200 à `V3`. Le titre, l’en-tête et le pied de page sont synchronisés à partir de `APP_BUILD`.
 
+## V1.34 — durée des notes
+
+- Les notes longues restent visibles jusqu'au relâchement ; le temps restant est indiqué et le rectangle se réduit progressivement. Une durée insuffisante est comptée comme une erreur, sans bloquer la progression.
+- Les notes longues se superposent correctement et la dernière attend le relâchement. Le microphone ne mesure que le maintien du son reconnu, pas le mouvement physique de la touche.
+- En automatique, le rectangle descend jusqu'à sa véritable fin MIDI ; les touches restent éclairées jusqu'à la fin de leur durée.
+
 ## V1.33 — clavier PC, gestion des MIDI et mises à jour
 
 - Profil PC : 88 touches virtuelles, AZERTY/QWERTY, jeu libre et accords polyphoniques.
