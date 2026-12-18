@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Piano étoilé",
   "short_name": "Piano étoilé",
-  "description": "Piano lumineux : MIDI, mode apprentissage et reconnaissance sonore facultative, profils RockJam et Schubert.",
+  "description": "Piano lumineux : MIDI, apprentissage, jeu libre, profils RockJam et Schubert, et clavier PC personnalisable.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",

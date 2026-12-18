@@ -174,6 +174,52 @@ body.immersive-open{overflow:hidden}
 .ledrail.soft .led.on{box-shadow:0 0 4px 1px currentColor}
 @keyframes practice-pulse{to{filter:brightness(.5);transform:translateX(-50%) scale(.8)}}
 @media(prefers-reduced-motion:reduce){.ledrail.pulse .led.on{animation:none}}
+/* V16 — commandes pour le clavier d'ordinateur et gestion de la bibliothèque MIDI. */
+#deleteMidi{color:#ffd2d9;border-color:#985367;background:#36232d}
+#deleteMidi:hover:not(:disabled){background:#663046}
+.library-notice{margin:0 0 12px;color:#d9b8cb;font-size:12px;min-height:1.2em}
+.pc-panel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 13px;background:#1a1521;border-bottom:1px solid #433042}
+.pc-panel[hidden]{display:none}
+.pc-panel .pc-title{font-size:13px;font-weight:650;color:#fff}
+.pc-panel select,.pc-panel button{font-size:12px;min-height:32px;padding:6px 9px}
+.pc-range{font-size:12px;min-width:105px;text-align:center;color:#ffbfd1;font-weight:700}
+.pc-instructions{font-size:12px;color:#ccbdcf;flex:1;min-width:150px}
+.pc-keylabel{position:absolute;bottom:27px;left:2px;right:2px;text-align:center;pointer-events:none;border-radius:4px;padding:3px 0;font-size:10px;font-weight:750;color:#862646;background:#ffe4eb;overflow:hidden}
+.blackkey .pc-keylabel{bottom:8px;background:#744161;color:#fff;font-size:9px}
+.whitekey.pc-held{background:linear-gradient(#e2d1ff,#c7a5ff);border-bottom-color:#966dca;transform:translateY(2px)}
+.whitekey.pc-held.right-hand{background:linear-gradient(#ffd4e5,#ffacd0);border-bottom-color:#bd7398}
+.blackkey.pc-held{background:linear-gradient(#482c70,#af7aff 65%,#412658);transform:translateY(2px)}
+.blackkey.pc-held.right-hand{background:linear-gradient(#6b234d,#ff71b2 65%,#51203d)}
+.midi-dialog{color:#f6f1f7;background:#1c1723;border:1px solid #695064;border-radius:18px;padding:22px;max-width:min(94vw,480px);width:100%;box-shadow:0 20px 85px #000b}
+.midi-dialog::backdrop{background:#08070dcc;backdrop-filter:blur(4px)}
+.midi-dialog h2{margin:0 0 12px;font-size:19px}
+.midi-dialog p{color:#c8b9cc;font-size:13px;line-height:1.6}
+.midi-dialog select{width:100%;margin:7px 0 12px}
+.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:12px;flex-wrap:wrap}
+.midi-dialog button.danger{background:#b72f4d;border-color:#f27086}
+@media (max-width:650px){.pc-instructions{flex-basis:100%}.pc-keylabel{font-size:8px;padding:1px 0}.blackkey .pc-keylabel{font-size:7px;bottom:5px}}
+
+/* V17 — affectations personnalisées, validation en deux étapes. */
+#customizeKeys{border-color:#b05b8c;color:#ffd9eb;background:#3c233b;font-weight:650}
+#customizeKeys[aria-pressed="true"]{border-color:#fca8dc;background:#71305e;color:#fff}
+.pc-panel.custom-layout .pc-octave{display:none}
+.pc-panel .pc-range{white-space:nowrap;min-width:108px}
+.key-editor{padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#25192a;border-top:1px solid #99507f;color:#f8dfec}
+.key-editor[hidden]{display:none}
+.key-editor-info{flex:1;min-width:min(100%,210px)}
+.key-editor-info strong{display:block;font-size:13px;margin-bottom:3px}
+.key-editor-info span{font-size:12px;line-height:1.4;color:#e5c4db;display:block}
+.key-editor-actions{display:flex;gap:7px;flex-wrap:wrap}
+.key-editor-actions button{min-height:35px;font-size:12px;padding:8px 11px}
+.keyboard.custom-editing .whitekey,.keyboard.custom-editing .blackkey{cursor:crosshair}
+.keyboard.custom-editing .whitekey:not(.key-assigned){background:linear-gradient(90deg,#c8c0ce,#ebe5ef 20%,#f4f0f7)}
+.keyboard.custom-editing .key-assigned .pc-keylabel{background:#713759;color:#fff}
+.keyboard.custom-editing .key-selected{outline:2px solid #fd54bd;outline-offset:-2px;box-shadow:inset 0 0 0 2px #ffc0e4,0 0 13px #fa50bf99;z-index:5}
+.keyboard.custom-editing .whitekey.key-selected{background:linear-gradient(#ffb1df,#f3d9ee);z-index:2}
+.keyboard.custom-editing .blackkey.key-selected{background:linear-gradient(#bb3b95,#5d204c)}
+.pc-keylabel{white-space:nowrap;text-overflow:ellipsis}
+.stage.immersive .key-editor{flex:0 0 auto;padding:7px 10px}
+@media(max-width:650px){.key-editor{gap:7px}.key-editor-actions{width:100%}.key-editor-actions button{flex:1}.key-editor-info span{font-size:11px}}
 </style>
 <script defer src="./piano-calibration.js"></script>
 </head>
@@ -210,20 +256,52 @@ body.immersive-open{overflow:hidden}
   <select id="pianoProfile" aria-label="Modèle de piano">
     <option value="rockjam">RockJam RJ361 · 61 touches</option>
     <option value="schubert">Schubert Etude 61 MKII · 61 touches</option>
+    <option value="pc">Clavier PC · piano 88 touches</option>
   </select>
   <span id="profileInfo">Do2 à Do7 · 61 touches jouables.</span>
 </div>
 <div class="controls">
-<div class="segment" role="group" aria-label="Mode"><button id="learn" class="selected" aria-pressed="true">Apprentissage</button><button id="auto" aria-pressed="false">Automatique</button></div>
+<div class="segment" role="group" aria-label="Mode"><button id="learn" class="selected" aria-pressed="true">Apprentissage</button><button id="auto" aria-pressed="false">Automatique</button><button id="free" aria-pressed="false">Jeu libre</button></div>
 <label for="handMode" class="label">Mains à apprendre</label><select id="handMode" aria-label="Main à apprendre"><option value="both">Deux mains</option><option value="left">Main gauche</option><option value="right">Main droite</option></select>
 <label for="songs" class="label">Morceau</label><select id="songs" aria-label="Choisir un morceau"></select>
-<label class="filelabel" tabindex="0" for="midiFile">Importer un MIDI (.mid)</label><input id="midiFile" type="file" accept=".mid,.midi,audio/midi" multiple>
+<label class="filelabel" tabindex="0" for="midiFile">Importer un MIDI (.mid)</label><input id="midiFile" type="file" accept=".mid,.midi,audio/midi" multiple><button id="deleteMidi" type="button" disabled>Supprimer un MIDI</button>
 <button id="start" class="primary">▶ Jouer</button><button id="reset">↺ Recommencer</button>
 <label class="label" for="speed">Vitesse <input id="speed" type="range" min="25" max="175" step="5" value="100"> <span id="speedValue">100 %</span></label>
 </div>
-<div class="stage">
-<div class="stagebar"><div><strong id="nowTitle">Chargement des morceaux…</strong><div class="hand-legend" aria-label="Couleurs des mains"><span><i class="hand-swatch left"></i>Gauche (avant C4)</span><span><i class="hand-swatch right"></i>Droite (C4 et après)</span></div><div class="song" id="helpText">En mode apprentissage, touche la note indiquée pour continuer.</div></div><div class="stage-actions"><span class="mini" id="expected">À jouer : Do4</span><select id="handMini" aria-label="Main à apprendre en plein écran"><option value="both">Deux mains</option><option value="left">Main gauche</option><option value="right">Main droite</option></select><select id="profileMini" aria-label="Changer de piano en plein écran"><option value="rockjam">61 touches</option><option value="schubert">Schubert 61</option></select><button id="fit" aria-pressed="false">Voir 61 touches</button><label class="filelabel full-import" for="midiFile">＋ MIDI</label><button id="micMini" type="button" aria-pressed="false">🎙 OFF</button><button id="fullscreen" aria-pressed="false">⛶ Plein écran</button></div></div>
-<div class="scroll" id="scroller"><div class="playfield" id="playfield"><canvas id="roll" width="1008" height="285" aria-label="Partition de notes descendantes"></canvas><div class="ledrail" id="ledrail"></div><div class="keyboard" id="keyboard"></div></div></div><div class="stage-hint" id="stageHint">Astuce : en plein écran, toutes les touches sont affichées automatiquement. Le bouton « + MIDI » permet d'importer un morceau sans quitter le plein écran.</div>
+<div class="library-notice" id="libraryNotice" role="status" aria-live="polite"></div>
+<dialog id="deleteDialog" class="midi-dialog" aria-labelledby="deleteTitle">
+ <div id="deleteChoose">
+  <h2 id="deleteTitle">Supprimer un fichier MIDI</h2>
+  <p>Choisis le morceau à retirer de ta bibliothèque.</p>
+  <label for="deleteSong" class="label">Morceau</label>
+  <select id="deleteSong"><option value="">Sélectionner un morceau…</option></select>
+  <div class="dialog-actions"><button type="button" id="deleteCancel">Annuler</button><button type="button" id="deleteContinue" class="danger" disabled>Supprimer</button></div>
+ </div>
+ <div id="deleteConfirm" hidden>
+  <h2>Confirmer la suppression</h2>
+  <p id="deleteQuestion"></p><p id="deleteDetails"></p>
+  <div class="dialog-actions"><button type="button" id="deleteNo">Non</button><button type="button" class="danger" id="deleteYes">Oui, supprimer</button></div>
+ </div>
+</dialog>
+<div class="stage" tabindex="-1">
+<div class="stagebar"><div><strong id="nowTitle">Chargement des morceaux…</strong><div class="hand-legend" aria-label="Couleurs des mains"><span><i class="hand-swatch left"></i>Gauche (avant C4)</span><span><i class="hand-swatch right"></i>Droite (C4 et après)</span></div><div class="song" id="helpText">En mode apprentissage, touche la note indiquée pour continuer.</div></div><div class="stage-actions"><span class="mini" id="expected">À jouer : Do4</span><select id="handMini" aria-label="Main à apprendre en plein écran"><option value="both">Deux mains</option><option value="left">Main gauche</option><option value="right">Main droite</option></select><select id="profileMini" aria-label="Changer de piano en plein écran"><option value="rockjam">61 touches</option><option value="schubert">Schubert 61</option><option value="pc">Clavier PC</option></select><button id="fit" aria-pressed="false">Voir 61 touches</button><label class="filelabel full-import" for="midiFile">＋ MIDI</label><button id="micMini" type="button" aria-pressed="false">🎙 OFF</button><button id="fullscreen" aria-pressed="false">⛶ Plein écran</button></div></div>
+<div id="pcPanel" class="pc-panel" hidden>
+ <span class="pc-title">Clavier PC</span>
+ <label class="label" for="pcLayout">Disposition</label><select id="pcLayout"><option value="azerty">AZERTY (FR)</option><option value="qwerty">QWERTY</option><option value="custom" id="customLayoutOption" disabled>Personnalisé</option></select>
+ <button type="button" class="pc-octave" id="octDown" title="Page suivante / Page Down">− Octave</button><span class="pc-range" id="pcRange" aria-live="polite">Do3 – Do5</span><button type="button" class="pc-octave" id="octUp" title="Page précédente / Page Up">+ Octave</button>
+ <button type="button" id="customizeKeys" aria-pressed="false" title="F10 (ou Fn + F10 selon le clavier)">Personnaliser · F10</button>
+ <span class="pc-instructions" id="pcInstructions">Joue les lettres indiquées sur le piano. Accords et notes tenues. Page ↑ / ↓ : octave.</span>
+</div>
+<div class="scroll" id="scroller"><div class="playfield" id="playfield"><canvas id="roll" width="1008" height="285" aria-label="Partition de notes descendantes"></canvas><div class="ledrail" id="ledrail"></div><div class="keyboard" id="keyboard"></div></div></div>
+<div class="key-editor" id="keyEditor" hidden>
+ <div class="key-editor-info"><strong id="keyEditorTitle">Mode personnalisation</strong><span id="keyEditorStatus" role="status" aria-live="polite">Clique sur une note, puis appuie sur la touche du PC souhaitée.</span></div>
+ <div class="key-editor-actions">
+  <button type="button" id="removeBinding" disabled>Retirer la liaison</button>
+  <button type="button" id="cancelBindings">Annuler</button>
+  <button type="button" class="primary" id="saveBindings">Enregistrer</button>
+ </div>
+</div>
+<div class="stage-hint" id="stageHint">Astuce : en plein écran, toutes les touches sont affichées automatiquement. Le bouton « + MIDI » permet d'importer un morceau sans quitter le plein écran.</div>
 </div>
 <div class="progress"><span id="counter">0 / 0 notes</span><div class="track"><div class="fill" id="fill"></div></div><span id="clock">00:00</span></div>
 <details class="practice-panel" open>
@@ -242,7 +320,7 @@ body.immersive-open{overflow:hidden}
 <div class="practice-row"><button id="bleConnect" type="button">Connecter l’ESP32</button><button id="bleDisconnect" type="button" disabled>Déconnecter</button><label for="ledBrightness">Luminosité <input id="ledBrightness" type="range" min="5" max="30" value="15"><span id="ledBrightnessValue">15 %</span></label></div>
 <p id="bleStatus" role="status">Non connecté. Nécessite un ESP32 programmé avec le protocole Piano étoilé.</p>
 </details>
-<div class="info"><div class="infobox"><strong>Pour tester sur ton téléphone</strong><p>1. Pour tester ton vrai RockJam, active <b>🎙 Détection sonore</b> et autorise le microphone. 2. Choisis <b>Apprentissage</b> puis <b>Jouer</b>. 3. Joue les notes ou accords indiqués : l’application essaiera de les reconnaître et d’avancer. <b>Pour revenir au fonctionnement tactile, désactive la détection.</b> Le son de piano du site est facultatif : baisse son volume pour éviter les fausses détections.</p></div><div class="infobox"><strong>État du projet</strong><p>Six arrangements MIDI sont inclus publiquement et une démonstration est disponible ; les autres fichiers importés restent locaux sur cet appareil. Deux profils de clavier sont disponibles. Violet sous C4 (main gauche), rose à partir de C4 (main droite). Les six morceaux de la V13 sont de nouveau intégrés. Les notes impossibles dépendent du clavier choisi : RockJam Do2–Do7 ; Schubert Etude 61 MKII : les 61 touches sont utilisables, y compris les cinq plus aiguës. La première note peut être réglée dans le panneau de calibration. Le lecteur conserve le tempo et ses changements (vitesse 100 %). Le son utilise des enregistrements d'un vrai piano à queue Yamaha C5. La V23 ajoute l’apprentissage d’une seule main avec accompagnement automatique de l’autre. La V22 améliore la détection micro des sons faibles et reconnaît séparément les notes jouables et tente de distinguer les accords à l'octave sans apprendre toutes les combinaisons et une sélection de source audio pour les interfaces USB-C compatibles. Les accords restent expérimentaux. La précision varie selon le bruit, le son du piano, les accords et la distance. La V1.28 ajoute les statistiques locales, les boucles de pratique, les couleurs personnalisées et une interface Bluetooth pour un ESP32 compatible. Le ruban physique nécessite encore son programme et son câblage. Si l’autorisation micro échoue en fichier HTML local, Chrome peut exiger une page HTTPS.</p></div></div>
+<div class="info"><div class="infobox"><strong>Pour tester sur ton téléphone</strong><p>1. Pour tester ton vrai RockJam, active <b>🎙 Détection sonore</b> et autorise le microphone. 2. Choisis <b>Apprentissage</b> puis <b>Jouer</b>. 3. Joue les notes ou accords indiqués : l’application essaiera de les reconnaître et d’avancer. <b>Pour revenir au fonctionnement tactile, désactive la détection.</b> Le son de piano du site est facultatif : baisse son volume pour éviter les fausses détections.</p></div><div class="infobox"><strong>État du projet</strong><p>Six arrangements MIDI sont inclus publiquement et une démonstration est disponible ; les autres fichiers importés restent locaux sur cet appareil. Trois profils sont disponibles : RockJam, Schubert et PC. Jeu libre, disposition personnalisée (F10) et suppression des MIDI avec confirmation. Violet sous C4 (main gauche), rose à partir de C4 (main droite). Les six morceaux de la V13 sont de nouveau intégrés. Les notes impossibles dépendent du clavier choisi : RockJam Do2–Do7 ; Schubert Etude 61 MKII : les 61 touches sont utilisables, y compris les cinq plus aiguës. La première note peut être réglée dans le panneau de calibration. Le lecteur conserve le tempo et ses changements (vitesse 100 %). Le son utilise des enregistrements d'un vrai piano à queue Yamaha C5. La V23 ajoute l’apprentissage d’une seule main avec accompagnement automatique de l’autre. La V22 améliore la détection micro des sons faibles et reconnaît séparément les notes jouables et tente de distinguer les accords à l'octave sans apprendre toutes les combinaisons et une sélection de source audio pour les interfaces USB-C compatibles. Les accords restent expérimentaux. La précision varie selon le bruit, le son du piano, les accords et la distance. La V1.28 ajoute les statistiques locales, les boucles de pratique, les couleurs personnalisées et une interface Bluetooth pour un ESP32 compatible. Le ruban physique nécessite encore son programme et son câblage. Si l’autorisation micro échoue en fichier HTML local, Chrome peut exiger une page HTTPS.</p></div></div>
 </main>
 <footer>Piano : Salamander Grand Piano V3 par Alexander Holm, licence <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · Échantillons servis par <a href="https://tonejs.github.io/audio/salamander/">Tone.js</a>. Une connexion est nécessaire pour charger les enregistrements.<p>Les six arrangements intégrés sont publiquement accessibles dans le code de cette application. Les autres fichiers MIDI que tu importes restent locaux sur cet appareil.</p><p class="app-version">Piano étoilé · <span data-app-version></span></p></footer>
 <script>
@@ -251,7 +329,8 @@ body.immersive-open{overflow:hidden}
 // Note de départ du Schubert réglable dans le panneau de calibration audio.
 const PIANO_PROFILES={
  rockjam:{first:36,last:96,workingLast:96,label:'RockJam RJ361 · 61 touches · Do2 → Do7',info:'Do2 à Do7 · 61 touches jouables.'},
- schubert:{first:36,last:96,workingLast:96,label:'Schubert Etude 61 MKII · 61 touches',info:'61 touches jouables · Do2 à Do7.'}
+ schubert:{first:36,last:96,workingLast:96,label:'Schubert Etude 61 MKII · 61 touches',info:'61 touches jouables · Do2 à Do7.'},
+ pc:{first:21,last:108,workingLast:108,label:'Clavier PC · 88 touches · La0 → Do8',info:'88 touches virtuelles, AZERTY/QWERTY et affectations personnalisées (F10).'}
 };
 let pianoProfile='rockjam',FIRST=36,LAST=96,TOTAL_WIDTH=1008;
 const MIDDLE_C=60,WHITE_WIDTH=28,BASE_ROLL_HEIGHT=285,BASE_LED_HEIGHT=23,BASE_KEYBOARD_HEIGHT=153,BASE_TOTAL_HEIGHT=461;
@@ -280,7 +359,7 @@ function rebuildKeyboard(){
   k.style.left=(white?x-14:x-9)+'px';k.dataset.note=n;k.title=noteName(n);k.classList.add(handOf(n));
   if(!canPlay(n)){k.classList.add('disabled-key');k.title=noteName(n)+' · touche hors service';k.setAttribute('aria-disabled','true')}
   if(white&&n%12===0){const t=document.createElement('div');t.className='keyname';t.textContent=noteName(n);k.appendChild(t)}
-  k.addEventListener('pointerdown',e=>{if(!canPlay(n))return;e.preventDefault();onKey(n);k.setPointerCapture?.(e.pointerId)});
+  k.addEventListener('pointerdown',e=>{if(!canPlay(n))return;e.preventDefault();if(pcEditing){selectBindingNote(n);return}onKey(n);k.setPointerCapture?.(e.pointerId)});
   if(white)$('keyboard').appendChild(k);
   keys.set(n,k);
   const led=document.createElement('div');led.className='led '+handOf(n);
@@ -355,13 +434,13 @@ let stats=readLocal(STATS_KEY,{});if(typeof stats!=='object'||Array.isArray(stat
 let session={correct:0,errors:0,streak:0,bestStreak:0},loopRange=null,songDuration=0;
 let songs=[],selectedSong={id:'initial',name:'Démonstration incluse · importe tes MIDI',notes:[]},activeNotes=[],groups=[];
 function buildGroups(notes){const a=[];for(const nt of notes){let grp=a[a.length-1];if(!grp||Math.abs(grp.t-nt.t)>0.055){grp={t:nt.t,notes:[],practice:[],backing:[],remaining:new Set()};a.push(grp)}grp.notes.push(nt);if(userPlays(nt)){grp.practice.push(nt);grp.remaining.add(nt.m)}else grp.backing.push(nt)}return a}
- function setHandMode(next){if(!['both','left','right'].includes(next))return;handMode=next;$('handMode').value=next;$('handMini').value=next;prepareSong(selectedSong)}
+ function setHandMode(next){if(pcEditing||mode!=='learn'||!['both','left','right'].includes(next))return;handMode=next;$('handMode').value=next;$('handMini').value=next;prepareSong(selectedSong)}
  $('handMode').onchange=e=>setHandMode(e.target.value);
  $('handMini').onchange=e=>setHandMode(e.target.value);
 function prepareSong(s){
  if(s.id!==selectedSong.id)loopRange=null;
  selectedSong=s;
- const playable=s.notes.filter(n=>canPlay(n.m));
+ const playable=mode==='free'?[]:s.notes.filter(n=>canPlay(n.m));
  const offset=playable.length?playable[0].t:0;
  const full=playable.map(n=>({...n,t:n.t-offset}));
  songDuration=full.reduce((end,n)=>Math.max(end,n.t+n.d),0);
@@ -371,7 +450,7 @@ function prepareSong(s){
  refreshLoop();
  groups=buildGroups(activeNotes);requiredSteps=groups.filter(g=>g.practice.length).length;songTime=0;currentGroup=0;done=0;autoCursor=0;stop(false);
  $('nowTitle').textContent=s.name;
- const ignored=s.notes.length-playable.length;
+ const ignored=mode==='free'?0:s.notes.length-playable.length;
  $('profileInfo').textContent=PIANO_PROFILES[pianoProfile].info+(ignored?' · '+ignored+' notes MIDI hors plage ignorées.':'');
  updateUI();draw();const firstPractice=activeNotes.find(userPlays);if(firstPractice)autoScroll(firstPractice.m,true);
 }
@@ -687,22 +766,239 @@ $('micSensitivity').addEventListener('input',()=>{$('micSensitivityValue').textC
  });
 window.addEventListener('pagehide',()=>{if(mic.enabled)mic.stop()});
 
+// V16 — piano PC polyphonique : disposition physique indépendante de la langue.
+const PC_KEYS=['KeyZ','KeyS','KeyX','KeyD','KeyC','KeyV','KeyG','KeyB','KeyH','KeyN','KeyJ','KeyM','KeyQ','Digit2','KeyW','Digit3','KeyE','KeyR','Digit5','KeyT','Digit6','KeyY','Digit7','KeyU','KeyI'];
+const PC_LABELS={
+ azerty:['W','S','X','D','C','V','G','B','H','N','J',',','A','É','Z','"','E','R','(','T','-','Y','È','U','I'],
+ qwerty:['Z','S','X','D','C','V','G','B','H','N','J','M','Q','2','W','3','E','R','5','T','6','Y','7','U','I']
+};
+let pcOctave=3;
+const pcHeld=new Map();
+const PC_PREF_KEY='piano-etoile-pc-keymap-v1';
+const PC_PREF_ID='pc-keymap-v1';
+let pcCustomMap=null,pcDraft=null,pcEditing=false,pcEditorArmed=false,pcEditorDirty=false,pcEditorSaving=false,pcSelectedNote=null,pcPreviousLayout='azerty',pcPrefsTouched=false;
+function defaultPcNote(code){const i=PC_KEYS.indexOf(code);return i<0?null:12*(pcOctave+1)+i}
+function pcNote(code){return $('pcLayout').value==='custom'?(pcCustomMap?.[code]?.note??null):defaultPcNote(code)}
+function validBinding(code,n){
+ return typeof code==='string'&&/^[A-Za-z0-9]+$/.test(code)&&code.length<=40&&
+  !['F10','Escape','Tab','Unidentified','Fn','FnLock','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight','ShiftLeft','ShiftRight','CapsLock','NumLock','ScrollLock'].includes(code)&&Number.isInteger(n)&&n>=21&&n<=108;
+}
+function cleanMapping(data){
+ const map=Object.create(null),notes=new Set();
+ if(!data||typeof data!=='object')return null;
+ for(const [code,value] of Object.entries(data)){
+  if(!value||!validBinding(code,value.note)||notes.has(value.note)||typeof value.label!=='string')continue;
+  const label=value.label.trim().slice(0,20);if(!label)continue;
+  map[code]={note:value.note,label};notes.add(value.note);
+ }
+ return map;
+}
+function defaultMapping(){
+ const map=Object.create(null),labels=PC_LABELS[$('pcLayout').value]||PC_LABELS.azerty;
+ PC_KEYS.forEach((code,i)=>{const note=defaultPcNote(code);if(validBinding(code,note))map[code]={note,label:labels[i]}});
+ return map;
+}
+function currentMapping(){return pcEditing?pcDraft:($('pcLayout').value==='custom'?(pcCustomMap||Object.create(null)):defaultMapping())}
+function updatePcPanel(){
+ const enabled=pianoProfile==='pc';$('pcPanel').hidden=!enabled;$('keyEditor').hidden=!pcEditing;
+ const custom=pcEditing||$('pcLayout').value==='custom';
+ $('pcPanel').classList.toggle('custom-layout',custom);
+ $('keyboard').classList.toggle('custom-editing',pcEditing);
+ for(const k of keys.values()){k.querySelector('.pc-keylabel')?.remove();k.classList.remove('key-assigned','key-selected')}
+ if(!enabled)return;
+ const mapping=currentMapping();
+ const start=12*(pcOctave+1);
+ $('pcRange').textContent=custom?Object.keys(mapping).length+' / 88 liées':noteName(Math.max(21,start))+' – '+noteName(Math.min(108,start+24));
+ $('pcInstructions').textContent=pcEditing?'Clique sur une touche blanche ou noire, puis appuie sur la touche PC à lui attribuer.':custom?'Les touches personnalisées jouent leurs notes fixes. F10 pour modifier.':'Joue les lettres indiquées sur le piano. Accords et notes tenues. Page ↑ / ↓ : octave.';
+ $('octDown').disabled=custom||pcOctave<=0;$('octUp').disabled=custom||pcOctave>=7;
+ $('customLayoutOption').disabled=!pcCustomMap&&!pcEditing;
+ $('customizeKeys').textContent=pcEditing?'Terminer · F10':'Personnaliser · F10';
+ $('customizeKeys').setAttribute('aria-pressed',String(pcEditing));
+ for(const {note,label:text} of Object.values(mapping)){
+  if(!canPlay(note)||!keys.has(note))continue;
+  const key=keys.get(note),label=document.createElement('span');label.className='pc-keylabel';label.textContent=text;key.appendChild(label);key.classList.add('key-assigned');
+ }
+ if(pcEditing&&pcSelectedNote!==null)keys.get(pcSelectedNote)?.classList.add('key-selected');
+ $('removeBinding').disabled=!pcEditing||pcSelectedNote===null||!Object.values(mapping).some(v=>v.note===pcSelectedNote);
+}
+function editorMessage(text){$('keyEditorStatus').textContent=text}
+function syncEditorControls(){
+ for(const id of ['pianoProfile','profileMini','pcLayout','learn','auto','free','midiFile'])$(id).disabled=pcEditing;
+ $('handMode').disabled=pcEditing||mode!=='learn';$('handMini').disabled=pcEditing||mode!=='learn';
+ updateLibraryControl();updateUI();
+}
+function resetEditorArmed(){pcEditorArmed=false;$('saveBindings').textContent='Enregistrer';$('saveBindings').disabled=false}
+function beginPcEditor(){
+ if(pcEditing||pcEditorSaving||$('deleteDialog').open)return;
+ pcPrefsTouched=true;
+ if(pianoProfile!=='pc')choosePianoProfile('pc');
+ if(pianoProfile!=='pc')return; // calibration en cours : le profil précédent reste actif
+ releaseAllPc();
+ if(playing){if(frameRequest)cancelAnimationFrame(frameRequest);frameRequest=0;playing=false;lastFrame=0;$('start').textContent='▶ Reprendre'}
+ pcPreviousLayout=$('pcLayout').value;
+ pcDraft=cleanMapping(pcCustomMap||defaultMapping());
+ pcEditing=true;pcEditorDirty=false;pcSelectedNote=null;resetEditorArmed();
+ $('customLayoutOption').disabled=false;$('pcLayout').value='custom';
+ $('keyEditorTitle').textContent='Mode personnalisation · brouillon';
+ editorMessage('Clique sur une note du piano, puis appuie sur une touche du PC. Rien ne sera sauvegardé avant Enregistrer + F10.');
+ updatePcPanel();syncEditorControls();requestAnimationFrame(layoutKeyboard);
+}
+function selectBindingNote(n){
+ if(!pcEditing||pcEditorSaving||!canPlay(n))return;
+ pcSelectedNote=n;
+ const entry=Object.values(pcDraft).find(v=>v.note===n);
+ editorMessage(noteName(n)+(entry?' · touche actuelle : '+entry.label:' · aucune touche attribuée')+' — appuie sur la nouvelle touche PC.');
+ updatePcPanel();
+}
+function bindingLabel(e){
+ const special={Space:'Espace',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',PageUp:'Page ↑',PageDown:'Page ↓',Backspace:'Retour',Delete:'Suppr',Enter:'Entrée',Insert:'Inser',Home:'Début',End:'Fin'};
+ if(special[e.code])return special[e.code];
+ if(e.code.startsWith('Numpad'))return 'Pavé '+(e.key?.length===1?e.key:e.code.slice(6));
+ if(e.key?.length===1)return e.key.toUpperCase();
+ return String(e.key||e.code).slice(0,20);
+}
+function assignBinding(e){
+ const code=e.code,n=pcSelectedNote;
+ if(!pcEditing||pcEditorSaving||n===null||!validBinding(code,n)||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return false;
+ const former=pcDraft[code],label=bindingLabel(e);
+ if(!label||label==='Dead'||label==='Unidentified')return false;
+ for(const [key,val] of Object.entries(pcDraft))if(val.note===n)delete pcDraft[key];
+ pcDraft[code]={note:n,label};
+ pcEditorDirty=true;resetEditorArmed();pcSelectedNote=null;
+ $('keyEditorTitle').textContent='Mode personnalisation · brouillon';
+ editorMessage(label+' → '+noteName(n)+(former&&former.note!==n?' (retirée de '+noteName(former.note)+').':' enregistré dans le brouillon.')+' Clique sur une autre note ou sur Enregistrer.');
+ updatePcPanel();return true;
+}
+$('removeBinding').onclick=()=>{
+ if(!pcEditing||pcEditorSaving||pcSelectedNote===null)return;
+ for(const [code,val] of Object.entries(pcDraft))if(val.note===pcSelectedNote)delete pcDraft[code];
+ const name=noteName(pcSelectedNote);pcSelectedNote=null;pcEditorDirty=true;resetEditorArmed();
+ $('keyEditorTitle').textContent='Mode personnalisation · brouillon';editorMessage('Liaison retirée de '+name+'. Enregistre puis appuie sur F10 pour valider.');
+ updatePcPanel();
+};
+$('saveBindings').onclick=()=>{
+ if(!pcEditing||pcEditorSaving)return;
+ pcEditorArmed=true;pcSelectedNote=null;$('saveBindings').textContent='Prêt · F10';$('saveBindings').disabled=true;
+ $('keyEditorTitle').textContent='Prêt à sauvegarder';editorMessage('Appuie une seconde fois sur F10 (ou Fn + F10) pour valider définitivement et quitter.');
+ updatePcPanel();
+};
+function finishPcEditor(committed){
+ pcEditing=false;pcEditorArmed=false;pcEditorDirty=false;pcEditorSaving=false;pcDraft=null;pcSelectedNote=null;
+ $('customLayoutOption').disabled=!pcCustomMap;
+ $('pcLayout').value=committed?'custom':(pcPreviousLayout==='custom'&&!pcCustomMap?'azerty':pcPreviousLayout);
+ $('cancelBindings').disabled=false;resetEditorArmed();updatePcPanel();syncEditorControls();document.querySelector('.stage')?.focus({preventScroll:true});requestAnimationFrame(layoutKeyboard);
+}
+$('cancelBindings').onclick=()=>{if(pcEditing&&!pcEditorSaving){finishPcEditor(false);$('libraryNotice').textContent='Personnalisation annulée. Aucune modification sauvegardée.'}};
+async function persistCustomMap(map){
+ const pref={version:1,mapping:map};
+ try{localStorage.setItem(PC_PREF_KEY,JSON.stringify(pref));return true}
+ catch(e){return writeLibrary(store=>store.put({id:PC_PREF_ID,...pref}))}
+}
+async function loadCustomMap(){
+ let pref=null;
+ try{const json=localStorage.getItem(PC_PREF_KEY);if(json)pref=JSON.parse(json)}catch(e){}
+ if(!pref)try{const db=await getDB();pref=await new Promise((resolve,reject)=>{const request=db.transaction('songs').objectStore('songs').get(PC_PREF_ID);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}catch(e){}
+ if(!pref||pref.version!==1||pcPrefsTouched)return;
+ const map=cleanMapping(pref.mapping);if(!map)return;
+ pcCustomMap=map;$('customLayoutOption').disabled=false;$('pcLayout').value='custom';
+ choosePianoProfile('pc');
+ $('libraryNotice').textContent='Disposition personnalisée restaurée : '+Object.keys(map).length+' touches.';
+}
+async function togglePcEditor(){
+ if(pcEditorSaving||$('deleteDialog').open)return;
+ if(!pcEditing){beginPcEditor();return}
+ if(!pcEditorArmed){
+  if(!pcEditorDirty){finishPcEditor(false);return}
+  editorMessage('Tes changements ne sont pas encore validés. Clique sur Enregistrer sous le piano, puis sur F10. Annuler permet de quitter sans sauvegarder.');
+  return;
+ }
+ pcEditorSaving=true;$('cancelBindings').disabled=true;
+ const map=cleanMapping(pcDraft),saved=await persistCustomMap(map);
+ pcCustomMap=map;finishPcEditor(true);
+ const result=saved?'Disposition personnalisée sauvegardée : '+Object.keys(map).length+' touches. Elle sera restaurée à la prochaine ouverture.':'Disposition active pour cette session seulement : stockage local indisponible.';
+ $('libraryNotice').textContent=result;$('pcInstructions').textContent=result;
+}
+$('customizeKeys').onclick=()=>{void togglePcEditor()};
+function startPcVoice(n){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC){audio.setStatus('Navigateur incompatible avec Web Audio.','err');return ()=>{};}
+ if(!audio.ctx)audio.ctx=new AC();
+ void audio.unlock().catch(()=>{});
+ const ctx=audio.ctx,now=ctx.currentTime,amp=(Number($('volume').value)/100)*0.23;
+ const gain=ctx.createGain();gain.gain.setValueAtTime(0.0001,now);gain.gain.linearRampToValueAtTime(Math.max(.0001,amp),now+.012);gain.gain.setTargetAtTime(Math.max(.0001,amp*.45),now+.015,.45);gain.connect(ctx.destination);
+ let sources=[];let best=null;
+ if(audio.ready)for(const name of audio.buffer.keys()){
+  const m=/^([A-G])(s?)(\d)$/.exec(name);if(!m)continue;
+  const pitch={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0)+12*(Number(m[3])+1);
+  if(!best||Math.abs(n-pitch)<Math.abs(n-best.pitch))best={name,pitch};
+ }
+ if(best){const source=ctx.createBufferSource();source.buffer=audio.buffer.get(best.name);source.playbackRate.value=2**((n-best.pitch)/12);source.connect(gain);source.start();sources.push(source)}
+ else{
+  // Son de secours local, polyphonique et sans téléchargement.
+  const f=440*2**((n-69)/12);
+  for(const [harmonic,weight] of [[1,.7],[2,.20],[3,.07],[4,.03]]){
+   const osc=ctx.createOscillator(),level=ctx.createGain();osc.type='sine';osc.frequency.value=f*harmonic;level.gain.value=weight;osc.connect(level);level.connect(gain);osc.start();sources.push(osc);
+  }
+  if(!audio.loading)audio.setStatus('Son de piano synthétique local · le vrai piano peut être chargé séparément.','ok');
+ }
+ let released=false;
+ return ()=>{if(released)return;released=true;const t=ctx.currentTime;
+  if(gain.gain.cancelAndHoldAtTime)gain.gain.cancelAndHoldAtTime(t);else{gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(Math.max(.0001,gain.gain.value),t)}
+  gain.gain.setTargetAtTime(.0001,t,.08);for(const source of sources)try{source.stop(t+.32)}catch(e){}
+  setTimeout(()=>{try{gain.disconnect()}catch(e){}},450);
+ };
+}
+function releasePc(code){const voice=pcHeld.get(code);if(!voice)return;pcHeld.delete(code);voice.release();keys.get(voice.note)?.classList.remove('pc-held');}
+function releaseAllPc(){for(const code of [...pcHeld.keys()])releasePc(code)}
+function changePcOctave(delta){if(pcEditing||$('pcLayout').value==='custom')return;releaseAllPc();pcOctave=Math.max(0,Math.min(7,pcOctave+delta));updatePcPanel()}
+$('pcLayout').onchange=()=>{if(pcEditing)return;pcPrefsTouched=true;releaseAllPc();updatePcPanel();$('pcLayout').blur()};
+$('octDown').onclick=()=>changePcOctave(-1);$('octUp').onclick=()=>changePcOctave(1);
+window.addEventListener('keydown',e=>{
+ if(e.code==='F10'||e.key==='F10'){
+  if($('deleteDialog').open||e.ctrlKey||e.altKey||e.metaKey)return;
+  e.preventDefault();e.stopPropagation?.();if(!e.repeat)void togglePcEditor();return;
+ }
+ if(pcEditing){
+  if(e.code==='Escape'&&pcSelectedNote!==null){e.preventDefault();pcSelectedNote=null;editorMessage('Sélection annulée. Clique sur une autre note.');updatePcPanel();return}
+  if(pcSelectedNote!==null&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.isComposing&&validBinding(e.code,pcSelectedNote)){e.preventDefault();e.stopPropagation?.();assignBinding(e);return}
+  return; // aucune note ni raccourci de jeu dans le mode brouillon
+ }
+ if(pianoProfile!=='pc'||$('deleteDialog').open||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+ if(e.target instanceof HTMLElement&&(e.target.matches('input,textarea,select')||e.target.isContentEditable))return;
+ if($('pcLayout').value!=='custom'&&(e.code==='PageUp'||e.code==='PageDown')){e.preventDefault();if(!e.repeat)changePcOctave(e.code==='PageUp'?1:-1);return}
+ const note=pcNote(e.code);if(note===null||!canPlay(note))return;
+ if((e.code==='Space'||e.code==='Enter')&&e.target instanceof HTMLElement&&e.target.matches('button,a,[role=button]'))return;
+ e.preventDefault();if(e.repeat||pcHeld.has(e.code))return;
+ const release=startPcVoice(note);pcHeld.set(e.code,{note,release});keys.get(note)?.classList.add('pc-held');onKey(note,false,true);
+},true);
+window.addEventListener('keyup',e=>{if(pcHeld.has(e.code)){e.preventDefault();releasePc(e.code)}});
+window.addEventListener('blur',releaseAllPc);
+window.addEventListener('pagehide',releaseAllPc);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAllPc()});
+
 // Bascule de clavier sans modifier les six MIDI originaux ni la préférence micro.
 function choosePianoProfile(id){
- if(!PIANO_PROFILES[id])return;
- pianoProfile=id;FIRST=PIANO_PROFILES[id].first;LAST=PIANO_PROFILES[id].last;
+ if(!PIANO_PROFILES[id]||pcEditing)return;
+ releaseAllPc();
+ if(id==='pc'&&bleDevice?.gatt.connected){bleDevice.gatt.disconnect();bleDisconnected()}
+ pianoProfile=id;FIRST=PIANO_PROFILES[id].first;LAST=PIANO_PROFILES[id].last;if(id==='pc')fitKeys=true;
+ $('bleConnect').disabled=id==='pc'||!!bleCharacteristic;
+ if(id==='pc')$('bleStatus').textContent='Le firmware 61 touches est réservé aux profils RockJam et Schubert.';else if(!bleCharacteristic)$('bleStatus').textContent='ESP32 non connecté.';
  $('pianoProfile').value=id;$('profileMini').value=id;
  $('pianoSubtitle').textContent=PIANO_PROFILES[id].label;
- rebuildKeyboard();
+ rebuildKeyboard();updatePcPanel();
  if(mic.enabled&&mic.ctx){mic.prepareTemplates();mic.tracks.clear();mic.detected.clear();mic.lastSeen.clear();mic.fired.clear();}
  prepareSong(selectedSong);
  requestAnimationFrame(layoutKeyboard);
 }
-$('pianoProfile').addEventListener('change',e=>choosePianoProfile(e.target.value));
-$('profileMini').addEventListener('change',e=>choosePianoProfile(e.target.value));
+$('pianoProfile').addEventListener('change',e=>{pcPrefsTouched=true;choosePianoProfile(e.target.value);e.target.blur()});
+$('profileMini').addEventListener('change',e=>{pcPrefsTouched=true;choosePianoProfile(e.target.value);e.target.blur()});
 rebuildKeyboard();
-function setMode(next){mode=next;$('handMode').disabled=mode==='auto';$('handMini').disabled=mode==='auto';$('learn').classList.toggle('selected',mode==='learn');$('auto').classList.toggle('selected',mode==='auto');$('learn').setAttribute('aria-pressed',String(mode==='learn'));$('auto').setAttribute('aria-pressed',String(mode==='auto'));prepareSong(selectedSong)}
-$('learn').onclick=()=>setMode('learn');$('auto').onclick=()=>setMode('auto');
+function setMode(next){if(pcEditing)return;mode=next;
+ for(const m of ['learn','auto','free']){$(m).classList.toggle('selected',mode===m);$(m).setAttribute('aria-pressed',String(mode===m))}
+ $('handMode').disabled=mode!=='learn';$('handMini').disabled=mode!=='learn';
+ prepareSong(selectedSong);
+}
+$('learn').onclick=()=>setMode('learn');$('auto').onclick=()=>setMode('auto');$('free').onclick=()=>setMode('free');
 function stop(resetTime=true){if(frameRequest)cancelAnimationFrame(frameRequest);frameRequest=0;playing=false;waiting=false;lastFrame=0;$('start').textContent='▶ Jouer';if(resetTime){songTime=0;currentGroup=0;done=0;autoCursor=0};clearLeds();updateUI()}
  function playBacking(g){for(const n of g.backing)audio.backing(n.m,(n.v||90)/127,n.d/Math.max(.25,speed))}
  function finishLearning(){saveTraining(true);if(loopRange&&requiredSteps>0){restartPass();return}playing=false;waiting=false;$('start').textContent='▶ Rejouer';updateUI();draw()}
@@ -711,7 +1007,7 @@ function stop(resetTime=true){if(frameRequest)cancelAnimationFrame(frameRequest)
   else{playBacking(g);currentGroup++;waiting=false;}
   updateUI();
  }
- function start(){if(mode==='learn'&&handMode!=='both')void audio.unlockBacking();else void audio.unlock();if(!activeNotes.length)return;
+ function start(){if(pcEditing||mode==='free'||!activeNotes.length)return;if(mode==='learn'&&handMode!=='both')void audio.unlockBacking();else void audio.unlock();if(!activeNotes.length)return;
   if(playing){if(frameRequest)cancelAnimationFrame(frameRequest);frameRequest=0;playing=false;lastFrame=0;$('start').textContent='▶ Reprendre';updateUI();return}
   if(currentGroup>=groups.length || songTime>=lastEnd()+.2){restartPass()}
   playing=true;$('start').textContent='⏸ Pause';lastFrame=0;
@@ -723,20 +1019,20 @@ function stop(resetTime=true){if(frameRequest)cancelAnimationFrame(frameRequest)
  function lastEnd(){return activeNotes.reduce((end,n)=>Math.max(end,n.t+n.d),0)}
  function expectedGroup(){return mode==='learn'&&playing&&waiting?groups[currentGroup]:null}
  function clearLeds(){for(const led of leds.values())led.classList.remove('on')}
- function updateUI(){clearLeds();const g=expectedGroup();if(g){for(const n of g.remaining)leds.get(n)?.classList.add('on');}
+ function updateUI(){$('start').disabled=pcEditing||mode==='free'||!activeNotes.length;$('reset').disabled=pcEditing||mode==='free'||!activeNotes.length;clearLeds();const g=expectedGroup();if(g){for(const n of g.remaining)leds.get(n)?.classList.add('on');}
   const finished=currentGroup>=groups.length&&groups.length;
-  const result=g?[...g.remaining].map(noteName).join(' + '):finished?'Terminé !':mode==='learn'&&playing?'Les notes arrivent…':mode==='learn'?'Appuie sur Jouer':'Lecture automatique';
+  const result=mode==='free'?'Jeu libre':g?[...g.remaining].map(noteName).join(' + '):finished?'Terminé !':mode==='learn'&&playing?'Les notes arrivent…':mode==='learn'?'Appuie sur Jouer':'Lecture automatique';
   $('expected').textContent='À jouer : '+result;
   const solo=mode==='learn'&&handMode!=='both';
-  $('helpText').textContent=mode==='learn'?(solo?(requiredSteps?(handMode==='left'?'Main gauche à jouer · main droite automatique.':'Main droite à jouer · main gauche automatique.'):'Aucune note jouable pour cette main dans ce morceau.')+(mic.enabled?' Utilise des écouteurs pour éviter que le micro entende l’accompagnement.':''):(mic.enabled?'Micro actif : joue sur le vrai piano les notes attendues.':'La musique attend la bonne touche.')):'Les notes et les sons suivent le morceau.';
+  $('helpText').textContent=mode==='free'?(pianoProfile==='pc'?'Joue librement avec le clavier de ton PC.':'Joue librement sur les touches du piano.'):mode==='learn'?(solo?(requiredSteps?(handMode==='left'?'Main gauche à jouer · main droite automatique.':'Main droite à jouer · main gauche automatique.'):'Aucune note jouable pour cette main dans ce morceau.')+(mic.enabled?' Utilise des écouteurs pour éviter que le micro entende l’accompagnement.':''):(mic.enabled?'Micro actif : joue sur le vrai piano les notes attendues.':'La musique attend la bonne touche.')):'Les notes et les sons suivent le morceau.';
   $('counter').textContent=done+' / '+requiredSteps+' étapes';$('fill').style.width=(requiredSteps?Math.min(100,done/requiredSteps*100):finished?100:0)+'%';
   $('clock').textContent=Math.floor(songTime/60).toString().padStart(2,'0')+':'+Math.floor(songTime%60).toString().padStart(2,'0');
   refreshTraining();syncLighting();
   if(g&&g.remaining.size)autoScroll([...g.remaining][0]);
  }
- function onKey(n,fromMicro=false){if(!canPlay(n)||!keys.has(n))return;
-  if(!fromMicro){void audio.unlock();audio.note(n,.75,.65);}
-  const k=keys.get(n);k.classList.add('pressed');setTimeout(()=>k.classList.remove('pressed'),130);
+ function onKey(n,fromMicro=false,fromPC=false){if(pcEditing||!canPlay(n)||!keys.has(n))return;
+  if(!fromMicro&&!fromPC){if(pianoProfile==='pc'&&!audio.ready){const release=startPcVoice(n);setTimeout(release,400)}else{void audio.unlock().catch(()=>{});audio.note(n,.75,.65);}}
+  if(!fromPC){const k=keys.get(n);k.classList.add('pressed');setTimeout(()=>k.classList.remove('pressed'),130);}
   const g=expectedGroup();if(!g)return;
   if(!g.remaining.has(n)){if(userPlays({m:n})&&!g.practice.some(p=>p.m===n)){recordAttempt(false);$('expected').textContent='Essaie '+[...g.remaining].map(noteName).join(' + ');}return}
   g.remaining.delete(n);recordAttempt(true);if(g.remaining.size===0){playBacking(g);waiting=false;done++;currentGroup++;
@@ -790,7 +1086,7 @@ function refreshTraining(){
  $('practiceCorrect').textContent=session.correct;$('practiceErrors').textContent=session.errors;
  $('practiceAccuracy').textContent=accuracy()===null?'—':accuracy()+' %';$('practiceStreak').textContent=session.streak;
  const prior=stats[trainingKey()];
- $('practiceRecord').textContent=mode==='auto'?'Lecture automatique : pas de score.':prior?'Dernière progression : '+prior.last.steps+'/'+prior.last.total+' étapes · '+prior.last.accuracy+' % · '+prior.completed+' passage(s) terminé(s)'+(prior.completed?' · record : '+prior.best+' %':''):'Aucun résultat enregistré pour ce morceau et cette main.';
+ $('practiceRecord').textContent=mode==='free'?'Jeu libre : pas de score.':mode==='auto'?'Lecture automatique : pas de score.':prior?'Dernière progression : '+prior.last.steps+'/'+prior.last.total+' étapes · '+prior.last.accuracy+' % · '+prior.completed+' passage(s) terminé(s)'+(prior.completed?' · record : '+prior.best+' %':''):'Aucun résultat enregistré pour ce morceau et cette main.';
 }
 function restartPass(){
  songTime=0;currentGroup=0;done=0;autoCursor=0;waiting=false;lastFrame=0;
@@ -840,7 +1136,7 @@ function syncLighting(force=false){
  if(mode!=='auto'&&!bleCharacteristic)return;
  const notes=lightNotes();
  if(mode==='auto'){clearLeds();for(const n of notes)leds.get(n)?.classList.add('on')}
- if(!bleCharacteristic)return;
+ if(!bleCharacteristic||pianoProfile==='pc')return;
  const frame=lightFrame(notes,FIRST,lighting),key=Array.from(frame).join(','),palette=paletteFrame(),pk=Array.from(palette).join(',');
  if(force||key!==bleLast||pk!==blePalette||Date.now()-bleLastAt>=1000){blePending={frame,key,palette,pk};void flushLighting();}
 }
@@ -855,9 +1151,9 @@ async function flushLighting(){
  }catch(e){if(ch===bleCharacteristic)$('bleStatus').textContent='Envoi interrompu : reconnecte l’ESP32.';blePending=null}
  finally{bleBusy=false;if(blePending)void flushLighting()}
 }
-function bleDisconnected(){clearInterval(bleHeartbeat);bleHeartbeat=0;bleLastAt=0;bleDevice=null;bleCharacteristic=null;bleLast='';blePalette='';blePending=null;$('bleConnect').disabled=false;$('bleDisconnect').disabled=true;$('bleStatus').textContent='ESP32 déconnecté.'}
+function bleDisconnected(){clearInterval(bleHeartbeat);bleHeartbeat=0;bleLastAt=0;bleDevice=null;bleCharacteristic=null;bleLast='';blePalette='';blePending=null;$('bleConnect').disabled=pianoProfile==='pc';$('bleDisconnect').disabled=true;$('bleStatus').textContent=pianoProfile==='pc'?'Le firmware 61 touches est réservé aux profils RockJam et Schubert.':'ESP32 déconnecté.'}
 $('bleConnect').onclick=async()=>{
- if(bleConnecting||bleCharacteristic)return;
+ if(pianoProfile==='pc'||bleConnecting||bleCharacteristic)return;
  if(!navigator.bluetooth){$('bleStatus').textContent='Bluetooth Web indisponible. Essaie Chrome Android ou un navigateur compatible sur HTTPS.';return;}
  bleConnecting=true;$('bleConnect').disabled=true;
  try{
@@ -910,14 +1206,56 @@ function parseMidi(buffer){const b=new DataView(buffer);let p=0;
  const offset=notes[0].t;for(const n of notes)n.t-=offset;
  return notes
 }
-const DB_NAME='rockjam-lumieres-v2';let db=null;
-function openDB(){return new Promise((res,rej)=>{if(!('indexedDB'in window))return rej(Error('IndexedDB indisponible'));let req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore('songs',{keyPath:'id'});req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)})}
-async function persist(item){try{if(!db)db=await openDB();await new Promise((res,rej)=>{const tx=db.transaction('songs','readwrite');tx.objectStore('songs').put(item);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){console.warn('Sauvegarde indisponible',e)}}
-async function restore(){try{if(!db)db=await openDB();const saved=await new Promise((res,rej)=>{const req=db.transaction('songs').objectStore('songs').getAll();req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)});for(const s of saved){if(s.id==='slot-credits')continue;if(!Array.isArray(s.notes))continue;
- const i=songs.findIndex(x=>x.id===s.id);if(i>=0)songs[i]=s;else songs.push(s);
- const o=[...$('songs').options].find(x=>x.value===s.id);if(o)o.textContent=s.name;else addOption(s);
- }}catch(e){console.info('Bibliothèque locale non disponible :',e.message)}}
+const DB_NAME='rockjam-lumieres-v2';let dbPromise=null;
+function openDB(){return new Promise((res,rej)=>{if(!('indexedDB'in window))return rej(Error('IndexedDB indisponible'));let req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('songs'))req.result.createObjectStore('songs',{keyPath:'id'})};req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);req.onblocked=()=>rej(Error('Bibliothèque verrouillée'))})}
+function getDB(){if(!dbPromise)dbPromise=openDB().catch(e=>{dbPromise=null;throw e});return dbPromise}
+async function writeLibrary(operation){try{const db=await getDB();await new Promise((res,rej)=>{const tx=db.transaction('songs','readwrite');operation(tx.objectStore('songs'));tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||Error('Transaction annulée'))});return true}catch(e){console.warn('Sauvegarde indisponible',e);return false}}
+async function persist(item){return writeLibrary(store=>store.put(item))}
+async function restore(){
+ try{const db=await getDB();const saved=await new Promise((res,rej)=>{const req=db.transaction('songs').objectStore('songs').getAll();req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)});
+  const deleted=new Set(saved.filter(s=>s.deletedIntegrated===true).map(s=>s.trackId));
+  songs=songs.filter(s=>!deleted.has(s.id));
+  for(const item of saved){if(item.id==='slot-credits'||!Array.isArray(item.notes)||deleted.has(item.id))continue;const i=songs.findIndex(x=>x.id===item.id);if(i>=0)songs[i]=item;else songs.push(item)}
+  refreshSongOptions();
+ }catch(e){$('libraryNotice').textContent='Stockage local indisponible : les changements ne sont conservés que pendant cette session.'}
+ updateLibraryControl();
+}
 function addOption(s){const o=document.createElement('option');o.value=s.id;o.textContent=s.name;$('songs').appendChild(o)}
+const emptySong={id:'empty',name:'Aucun morceau — importe un MIDI',notes:[]};
+function updateLibraryControl(){$('deleteMidi').disabled=pcEditing||!songs.length;$('songs').disabled=pcEditing||!songs.length}
+function refreshSongOptions(preferred=selectedSong.id){
+ $('songs').replaceChildren();for(const song of songs)addOption(song);
+ const next=songs.find(song=>song.id===preferred)||songs[0]||emptySong;
+ if(next===emptySong){addOption(emptySong);$('songs').value=emptySong.id}else $('songs').value=next.id;
+ if(selectedSong!==next)prepareSong(next);updateLibraryControl();
+}
+const isIntegrated=song=>song.id===demoSong.id||INTEGRATED_TRACKS.some(x=>x.id===song.id);
+const deleteDialog=$('deleteDialog');
+let deletionId=null,deletionBusy=false;
+$('deleteMidi').onclick=()=>{
+ if(!songs.length||deletionBusy)return;releaseAllPc();deletionId=null;
+ $('deleteSong').replaceChildren(new Option('Sélectionner un morceau…',''));
+ for(const song of songs){const opt=new Option(song.name+(isIntegrated(song)?' (intégré)':''),song.id);$('deleteSong').appendChild(opt)}
+ $('deleteChoose').hidden=false;$('deleteConfirm').hidden=true;$('deleteContinue').disabled=true;deleteDialog.showModal();
+};
+$('deleteSong').onchange=()=>{$('deleteContinue').disabled=!songs.some(s=>s.id===$('deleteSong').value)};
+$('deleteCancel').onclick=()=>deleteDialog.close();
+$('deleteContinue').onclick=()=>{
+ const song=songs.find(s=>s.id===$('deleteSong').value);if(!song)return;
+ deletionId=song.id;$('deleteQuestion').textContent='Supprimer « '+song.name+' » ?';
+ $('deleteDetails').textContent=!isIntegrated(song)?'Le morceau sera retiré de la bibliothèque de cette application. Le fichier original sur ton ordinateur ne sera pas effacé.':'Le morceau intégré sera masqué de ta bibliothèque sur cet appareil.';
+ $('deleteChoose').hidden=true;$('deleteConfirm').hidden=false;$('deleteNo').focus();
+};
+$('deleteNo').onclick=()=>{deletionId=null;deleteDialog.close()};
+deleteDialog.addEventListener('cancel',e=>{if(deletionBusy)e.preventDefault()});
+$('deleteYes').onclick=async()=>{
+ if(deletionBusy||!deletionId)return;const song=songs.find(s=>s.id===deletionId);if(!song){deleteDialog.close();return}
+ deletionBusy=true;$('deleteYes').disabled=true;$('deleteNo').disabled=true;
+ const persisted=await writeLibrary(store=>{store.delete(song.id);if(isIntegrated(song))store.put({id:'deleted:'+song.id,deletedIntegrated:true,trackId:song.id})});
+ songs=songs.filter(s=>s.id!==song.id);refreshSongOptions(selectedSong.id);
+ $('libraryNotice').textContent=persisted?'« '+song.name+' » supprimé de la bibliothèque.':'« '+song.name+' » retiré pour cette session seulement : stockage local indisponible.';
+ deletionId=null;deletionBusy=false;$('deleteYes').disabled=false;$('deleteNo').disabled=false;deleteDialog.close();
+};
 function readMidiFile(file){
  return new Promise((resolve,reject)=>{
   const reader=new FileReader();
@@ -930,10 +1268,9 @@ $('midiFile').addEventListener('change',async e=>{for(const file of e.target.fil
  const notes=parseMidi(await readMidiFile(file));
  const id='file-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
  const name=file.name;
- let s={id,name,notes};let old=songs.findIndex(x=>x.id===id);if(old>=0)songs[old]=s;else songs.push(s);
- addOption(s);
- $('songs').value=s.id;prepareSong(s);void persist(s);
- $('helpText').textContent='MIDI importé : '+notes.length+' notes sur piano standard ; profil choisi : '+PIANO_PROFILES[pianoProfile].label+'.';
+ let s={id,name,notes};const saved=await persist(s);songs.push(s);
+ refreshSongOptions(s.id);
+ $('libraryNotice').textContent='MIDI importé : '+name+' · '+notes.length+' notes.'+(saved?' Sauvegardé dans ce navigateur.':' Disponible pour cette session uniquement.');
  }catch(err){alert('Impossible de lire '+file.name+' : '+err.message)}}pendingSlot=null;e.target.value=''});
 // Six morceaux choisis par l’utilisateur, intégrés publiquement dans l’application.
 // Les nouveaux morceaux importés restent en stockage local sur ce téléphone.
@@ -970,12 +1307,7 @@ if(songs.length){
  $('helpText').textContent='Importe tes fichiers MIDI depuis le bouton ＋ MIDI.';
 }
 // Les morceaux importés restent dans le stockage privé du navigateur sur ce téléphone.
-void restore().then(()=>{
-  if(songs.length){
-   const latest=songs.some(s=>s.id===selectedSong.id)?selectedSong:songs[0];
-   $('songs').value=latest.id;prepareSong(latest);
-  }
-});
+void restore().then(()=>loadCustomMap());
 applyLighting();
 requestAnimationFrame(layoutKeyboard);
 </script>
@@ -985,7 +1317,7 @@ requestAnimationFrame(layoutKeyboard);
 (function(){
  'use strict';
  // Numéro de build croissant : 27 → V1.27, 99 → V1.99, 100 → V2, 101 → V2.1.
- const APP_BUILD=32;
+ const APP_BUILD=33;
  function formatAppVersion(build){
   const major=1+Math.floor(build/100), minor=build%100;
   return 'V'+major+(minor?'.'+minor:'');
@@ -1027,14 +1359,30 @@ requestAnimationFrame(layoutKeyboard);
   const w=pending||reg?.waiting;
   if(w){tell('Application de la mise à jour…');w.postMessage({type:'SKIP_WAITING'});}
  };
- check.onclick=async()=>{
+ // Vérifier le numéro réellement publié, pas seulement la présence immédiate d'un worker en attente.
+ async function checkForUpdate(){
   if(!reg){tell('Le service de mises à jour n’est pas encore prêt.');return;}
-  tell('Recherche de mise à jour…');
+  check.disabled=true;tell('Recherche de mise à jour…');
   try{
+   const versionURL=new URL('./version.json',location.href);versionURL.searchParams.set('t',Date.now());
+   let published=null;
+   try{const response=await fetch(versionURL,{cache:'no-store'});if(response.ok)published=await response.json()}catch(e){}
    await reg.update();
-   if(!pending&&!reg.waiting)tell('Piano étoilé est à jour ('+appVersion+').');
-  }catch(e){tell('Recherche impossible : vérifie ta connexion au serveur de l’application.');}
- };
+   if(reg.waiting){offerUpdate(reg.waiting);return}
+   const downloading=reg.installing;
+   if(downloading){
+    tell('Nouvelle version en cours de chargement…');
+    await new Promise(resolve=>{let timer;const changed=()=>{if(['installed','activated','redundant'].includes(downloading.state)){clearTimeout(timer);downloading.removeEventListener('statechange',changed);resolve()}};timer=setTimeout(()=>{downloading.removeEventListener('statechange',changed);resolve()},15000);downloading.addEventListener('statechange',changed);changed()});
+   }
+   if(reg.waiting){offerUpdate(reg.waiting);return}
+   if(published&&published.build>APP_BUILD){tell('Version '+published.version+' disponible. Ferme puis rouvre l’application si elle ne se recharge pas. Réessaie la vérification si nécessaire.');return}
+   if(published&&published.build===APP_BUILD&&!reg.installing){tell('Piano étoilé est à jour ('+appVersion+').');return}
+   if(reg.installing){tell('Téléchargement de la mise à jour en cours…');return}
+   tell('Impossible de confirmer la version publiée. Vérifie ta connexion puis réessaie.');
+  }catch(e){tell('Recherche impossible : vérifie ta connexion au serveur de l’application.')}
+  finally{check.disabled=false}
+ }
+ check.onclick=checkForUpdate;
  navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(r=>{
   reg=r;watch(r);
   if(r.waiting)offerUpdate(r.waiting);

@@ -12,6 +12,14 @@ Pour les mises à jour : remplacer les fichiers sur la branche `main`, incrémen
 
 Numérotation affichée : le build 27 correspond à `V1.27`, 99 à `V1.99`, 100 à `V2`, 101 à `V2.1`, puis 200 à `V3`. Le titre, l’en-tête et le pied de page sont synchronisés à partir de `APP_BUILD`.
 
+## V1.33 — clavier PC, gestion des MIDI et mises à jour
+
+- Profil PC : 88 touches virtuelles, AZERTY/QWERTY, jeu libre et accords polyphoniques.
+- F10 (ou Fn + F10) : sélectionner une note blanche ou noire, puis la touche physique à lui associer. Enregistrer sous le piano puis F10 pour valider ; Annuler conserve les anciens réglages. Les affectations restent locales dans ce navigateur.
+- Suppression des morceaux MIDI avec sélection et confirmation Oui/Non. Les fichiers d’origine ne sont pas modifiés ; les morceaux intégrés supprimés sont masqués localement.
+- La migration V1.33 rafraîchit le cache de la PWA et vérifie le numéro de version publié avant d’afficher « à jour ».
+- Les profils physiques, calibration V1.32, score, boucle, accompagnement et firmware ESP32 restent présents. Le profil PC ne pilote pas le ruban physique 61 touches.
+
 ## V1.30 — écoute au casque
 
 - Sélecteur Normal / Casque · sons faibles, conservé sur l’appareil. Le mode Casque réduit les seuils selon la sensibilité du micro, y compris lors de la calibration.
